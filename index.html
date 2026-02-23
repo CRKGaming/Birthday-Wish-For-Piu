@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Birthday Surprise for You</title>
+    <style>
+        body {
+            background-color: #000;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* শুরুতে একটা বাটন থাকবে মিউজিক প্লে করার জন্য */
+        #start-btn {
+            padding: 15px 30px;
+            font-size: 20px;
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.6);
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            display: none; /* শুরুতে লুকানো থাকবে */
+        }
+
+        #text-box {
+            position: absolute;
+            left: 50px;
+            top: 20%;
+            color: white;
+            font-size: 22px;
+            line-height: 1.8;
+            z-index: 10;
+        }
+
+        .heart-tree {
+            position: absolute;
+            right: 80px;
+            bottom: 100px;
+            width: 400px;
+            height: 450px;
+        }
+
+        .trunk {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 12px;
+            height: 90px;
+            background: linear-gradient(to top, #442222, #774444);
+            transform: translateX(-50%);
+            border-radius: 5px;
+        }
+
+        .heart-leaf {
+            position: absolute;
+            transform: scale(0);
+            animation: pop 0.8s forwards;
+            user-select: none;
+        }
+
+        @keyframes pop {
+            to { transform: scale(1); }
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background: white;
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <button id="start-btn"> My Queen Piu Click to See Surprise ❤️</button>
+
+    <div class="canvas-container" id="main-content">
+        <div id="text-box"></div>
+        <div class="heart-tree" id="tree">
+            <div class="trunk"></div>
+        </div>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="tere liye.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const mainContent = document.getElementById('main-content');
+        const music = document.getElementById('bg-music');
+        const textBox = document.getElementById('text-box');
+        const tree = document.getElementById('tree');
+
+        const messages = [
+            "Hey You My Queen Piu.. 💕",
+            "Happy Birthday 🎂 Queen!👑 ",
+            "May God bless you ✝✝",
+            "And give you many happiness ✨",
+            "তুমি আমার কাছে সব থেকে গুরুত্বপূর্ণ 🤗...",
+            "সত্যি পিউ আমি তোমাকে অনেক বেশি ভালোবাসি 😘",
+            " পিউ তুমি আজ জন্মেছ বলে সব থেকে বেশি খুসি আমি হয়েছি🥰",
+            "আমার সকল শুভকামনা তোমার সাথে সব সময় থাকবে আমার রানী",
+            "তোমার পাশে কাউকে পাও বা না পাও আমাকে সব সময় পাবে",
+            "I Realy Love You Very Mutch",
+            "Again Happy Birthday Raj's Queen Piu 🎂",
+            "I Love You Piu My Love ❤💖 My Queen 👑",
+            " -----a smoll gift from your love Raj 🤭"
+        ];
+
+        function createHeartTree() {
+            const totalHearts = 280;
+            const colors = ['#FF1493', '#FF69B4', '#FF4500', '#FF0000', '#FFB6C1', '#FFD700', '#FF8C00'];
+
+            for (let i = 0; i < totalHearts; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart-leaf';
+                    heart.innerHTML = '❤️';
+                    
+                    const t = Math.random() * 2 * Math.PI;
+                    const x = 16 * Math.pow(Math.sin(t), 3);
+                    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    
+                    const posX = 200 + x * 11 + (Math.random() * 25 - 12);
+                    const posY = 180 + y * 11 + (Math.random() * 25 - 12);
+
+                    heart.style.left = posX + 'px';
+                    heart.style.top = posY + 'px';
+                    heart.style.fontSize = (Math.random() * 12 + 12) + 'px';
+                    heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    tree.appendChild(heart);
+                }, i * 15);
+            }
+        }
+
+        let lineIndex = 0;
+        let charIndex = 0;
+
+        function typeMessage() {
+            if (lineIndex < messages.length) {
+                if (charIndex < messages[lineIndex].length) {
+                    if (charIndex === 0) textBox.innerHTML += "<div>";
+                    textBox.lastChild.innerHTML += messages[lineIndex][charIndex];
+                    charIndex++;
+                    setTimeout(typeMessage, 70);
+                } else {
+                    textBox.innerHTML += "</div>";
+                    lineIndex++;
+                    charIndex = 0;
+                    setTimeout(typeMessage, 600);
+                }
+            } else {
+                textBox.innerHTML += '<span class="cursor"></span>';
+            }
+        }
+
+        // বাটনে ক্লিক করলে মিউজিক ও এনিমেশন শুরু হবে
+        startBtn.onclick = () => {
+            startBtn.style.display = 'none';
+            mainContent.style.display = 'block';
+            music.play();
+            createHeartTree();
+            setTimeout(typeMessage, 1500);
+        };
+    </script>
+</body>
+</html>
